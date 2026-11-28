@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>英語5問クイズ 本番用</title>
+<style>
+:root {
+--bg: #fdf8f0;
+--card: #ffffff;
+--ink: #2b2620;
+--ink-soft: #6f6558;
+--line: #e8ddcb;
+--accent: #e86a4a;
+--accent-ink: #ffffff;
+--accent-soft: #fdeee8;
+--good: #1e9e6a;
+--good-soft: #e2f5ec;
+--bad: #d64545;
+--bad-soft: #fdecec;
+--choice-bg: #ffffff;
+--choice-hover: #fdf3e7;
+--shadow: 0 2px 10px rgba(90, 60, 20, 0.08);
+}
+@media (prefers-color-scheme: dark) {
+:root {
+--bg: #1d1a16;
+--card: #2a251f;
+--ink: #f2ead9;
+--ink-soft: #b3a893;
+--line: #453b30;
+--accent: #f0825f;
+--accent-ink: #241a14;
+--accent-soft: #3d2b23;
+--good: #4cc38a;
+--good-soft: #1e3529;
+--bad: #f0766b;
+--bad-soft: #3d2424;
+--choice-bg: #2a251f;
+--choice-hover: #352d24;
+--shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+}
+* { box-sizing: border-box;}
+html { -webkit-text-size-adjust: 100%;}
+body {
+margin: 0;
+background: var(--bg);
+color: var(--ink);
+font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", sans-serif;
+line-height: 1.6;
+}
+.wrap {
+max-width: 560px;
+margin: 0 auto;
+padding: 20px 16px 48px;
+}
+.quiz-title {
+font-size: 1.35rem;
+font-weight: 800;
+margin: 8px 0 4px;
+letter-spacing: 0.02em;
+}
+.quiz-sub {
+color: var(--ink-soft);
+font-size: 0.9rem;
+margin: 0 0 18px;
+}
+.card {
+background: var(--card);
+border: 1px solid var(--line);
+border-radius: 16px;
+box-shadow: var(--shadow);
+padding: 20px 18px;
+}
+/* progress */
+.progress-row {
+display: flex;
+align-items: center;
+gap: 12px;
+margin-bottom: 16px;
+}
+.progress-label {
+font-weight: 700;
+font-size: 0.95rem;
+white-space: nowrap;
+}
+.progress-track {
+flex: 1;
+height: 10px;
+border-radius: 999px;
+background: var(--line);
+overflow: hidden;
+}
+.progress-fill {
+height: 100%;
+width: 0%;
+background: var(--accent);
+border-radius: 999px;
+transition: width 0.35s ease;
+}
+.point-tag {
+display: inline-block;
+background: var(--accent-soft);
+color: var(--accent);
+font-size: 0.8rem;
+font-weight: 700;
+border-radius: 999px;
+padding: 3px 12px;
+margin-bottom: 12px;
+}
+.question-text {
+font-size: 1.3rem;
+font-weight: 700;
+line-height: 1.7;
+margin: 0 0 20px;
+word-break: break-word;
+}
+.blank {
+display: inline-block;
+min-width: 3.2em;
+border-bottom: 3px solid var(--accent);
+color: var(--accent);
+text-align: center;
+padding: 0 4px;
+}
+.choices {
+display: grid;
+gap: 10px;
+}
+.choice-btn {
+appearance: none;
+width: 100%;
+min-height: 52px;
+padding: 12px 16px;
+font: inherit;
+font-size: 1.05rem;
+font-weight: 600;
+text-align: left;
+color: var(--ink);
+background: var(--choice-bg);
+border: 2px solid var(--line);
+border-radius: 12px;
+cursor: pointer;
+transition: background 0.15s ease, border-color 0.15s ease;
+}
+.choice-btn:hover:not(:disabled) { background: var(--choice-hover);}
+.choice-btn:disabled { cursor: default; opacity: 1;}
+.choice-btn.is-correct {
+background: var(--good-soft);
+border-color: var(--good);
+color: var(--ink);
+}
+.choice-btn.is-wrong {
+background: var(--bad-soft);
+border-color: var(--bad);
+color: var(--ink);
+}
+.choice-btn.is-dim { opacity: 0.55;}
+.mark {
+float: right;
+font-weight: 800;
+}
+.mark-ok { color: var(--good);}
+.mark-ng { color: var(--bad);}
+/* feedback */
+.feedback {
+margin-top: 18px;
+border-radius: 12px;
+padding: 14px 16px;
+display: none;
+}
+.feedback.show { display: block;}
+.feedback.good { background: var(--good-soft);}
+.feedback.bad { background: var(--bad-soft);}
+.feedback-head {
+font-weight: 800;
+font-size: 1.05rem;
+margin: 0 0 6px;
+}
+.feedback-head.good { color: var(--good);}
+.feedback-head.bad { color: var(--bad);}
+.feedback p { margin: 4px 0;}
+.example-line {
+font-weight: 700;
+font-size: 1.05rem;
+}
+.example-label,.explanation-label {
+font-size: 0.78rem;
+font-weight: 700;
+color: var(--ink-soft);
+letter-spacing: 0.04em;
+}
+.next-btn,.copy-btn {
+appearance: none;
+width: 100%;
+min-height: 52px;
+margin-top: 18px;
+padding: 12px 16px;
+font: inherit;
+font-size: 1.05rem;
+font-weight: 800;
+border-radius: 12px;
+cursor: pointer;
+}
+.next-btn {
+background: var(--accent);
+color: var(--accent-ink);
+border: none;
+}
+.copy-btn {
+background: var(--card);
+color: var(--accent);
+border: 2px solid var(--accent);
+}
+.copy-btn.copied {
+background: var(--good-soft);
+color: var(--good);
+border-color: var(--good);
+}
+/* states */
+.state-box {
+text-align: center;
+padding: 40px 20px;
+}
+.state-big { font-size: 2rem; margin: 0 0 8px;}
+.state-box p { margin: 6px 0; color: var(--ink-soft);}
+.state-strong { color: var(--ink); font-weight: 700; font-size: 1.1rem;}
+.spinner {
+width: 38px; height: 38px;
+margin: 0 auto 16px;
+border-radius: 50%;
+border: 4px solid var(--line);
+border-top-color: var(--accent);
+animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg);}}
+@media (prefers-reduced-motion: reduce) {
+.spinner { animation: none;}
+.progress-fill { transition: none;}
+}
+/* result */
+.score-big {
+text-align: center;
+padding: 10px 0 4px;
+}
+.score-num {
+font-size: 3rem;
+font-weight: 800;
+line-height: 1.1;
+}
+.score-denom { font-size: 1.4rem; color: var(--ink-soft);}
+.score-msg {
+text-align: center;
+font-weight: 700;
+font-size: 1.1rem;
+margin: 6px 0 2px;
+}
+.sent-note {
+text-align: center;
+color: var(--good);
+font-weight: 700;
+margin: 10px 0 0;
+min-height: 1.6em;
+}
+.sent-note.fail { color: var(--bad);}
+.review-title {
+font-size: 1.05rem;
+font-weight: 800;
+margin: 26px 0 12px;
+}
+.review-item {
+border: 1px solid var(--line);
+border-radius: 12px;
+padding: 14px 16px;
+margin-bottom: 10px;
+background: var(--card);
+}
+.r-head {
+display: flex;
+justify-content: space-between;
+align-items: baseline;
+gap: 10px;
+margin-bottom: 4px;
+}
+.r-point {
+font-size: 0.8rem;
+font-weight: 700;
+color: var(--accent);
+}
+.r-mark { font-weight: 800; white-space: nowrap;}
+.r-mark.ok { color: var(--good);}
+.r-mark.ng { color: var(--bad);}
+.r-q { font-weight: 700; margin: 2px 0 6px;}
+.review-item dl { margin: 0; font-size: 0.95rem;}
+.review-item dt {
+display: inline;
+color: var(--ink-soft);
+font-size: 0.82rem;
+font-weight: 700;
+}
+.review-item dd { display: inline; margin: 0 0 0 4px;}
+.r-row { margin: 2px 0;}
+[hidden] { display: none!important;}
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1 class="quiz-title" id="quizTitle">英語クイズ</h1>
+<p class="quiz-sub" id="quizSub">今日の問題に挑戦しよう</p>
+
+<!-- 読み込み中 -->
+<section class="card state-box" id="loadingView">
+<div class="spinner" aria-hidden="true"></div>
+<p class="state-strong">問題を読み込んでいます…</p>
+<p>少し待ってね</p>
+</section>
+
+<!-- 問題が届いていない -->
+<section class="card state-box" id="emptyView" hidden>
+<p class="state-big" aria-hidden="true">📮</p>
+<p class="state-strong">今日の問題はまだ届いていません</p>
+<p>また後で開いてみてね</p>
+</section>
+
+<!-- クイズ -->
+<section class="card" id="quizView" hidden>
+<div class="progress-row">
+<span class="progress-label" id="progressLabel">1 / 5</span>
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+<span class="point-tag" id="pointTag"></span>
+<p class="question-text" id="questionText"></p>
+<div class="choices" id="choices"></div>
+<div class="feedback" id="feedback" aria-live="polite">
+<p class="feedback-head" id="feedbackHead"></p>
+<p><span class="example-label">完成した文</span><br /><span class="example-line" id="exampleLine"></span></p>
+<p><span class="explanation-label">解説</span><br /><span id="explanationText"></span></p>
+</div>
+<button class="next-btn" id="nextBtn" type="button" hidden>次の問題へ</button>
+</section>
+
+<!-- 結果 -->
+<section id="resultView" hidden>
+<div class="card">
+<div class="score-big">
+<div class="score-num"><span id="scoreNum">0</span><span class="score-denom"> / <span id="scoreTotal">0</span> 問正解</span></div>
+<p class="score-msg" id="scoreMsg"></p>
+</div>
+<p class="sent-note" id="sentNote"></p>
+<button class="copy-btn" id="copyBtn" type="button">結果をコピーする</button>
+</div>
+<h2 class="review-title">ふりかえり</h2>
+<div id="reviewList"></div>
+</section>
+</main>
+
+<script>
+var ENDPOINT = "https://script.google.com/macros/s/AKfycbyMBlPv4kMpow4Nk4eYPq-no3MxbKCZ3EK0D4oOmGvsKBOVD32S638w9jpFBEgP_Ok4/exec";
+var RESULT_KEY = "uuchan-quiz-2026";
+var LOAD_TIMEOUT_MS = 10000;
+
+var state = {
+loaded: false,
+title: "",
+questions: [],
+index: 0,
+score: 0,
+answered: false,
+details: [],
+sent: false
+};
+
+var els = {
+title: document.getElementById("quizTitle"),
+sub: document.getElementById("quizSub"),
+loading: document.getElementById("loadingView"),
+empty: document.getElementById("emptyView"),
+quiz: document.getElementById("quizView"),
+result: document.getElementById("resultView"),
+progressLabel: document.getElementById("progressLabel"),
+progressFill: document.getElementById("progressFill"),
+pointTag: document.getElementById("pointTag"),
+questionText: document.getElementById("questionText"),
+choices: document.getElementById("choices"),
+feedback: document.getElementById("feedback"),
+feedbackHead: document.getElementById("feedbackHead"),
+exampleLine: document.getElementById("exampleLine"),
+explanationText: document.getElementById("explanationText"),
+nextBtn: document.getElementById("nextBtn"),
+scoreNum: document.getElementById("scoreNum"),
+scoreTotal: document.getElementById("scoreTotal"),
+scoreMsg: document.getElementById("scoreMsg"),
+sentNote: document.getElementById("sentNote"),
+copyBtn: document.getElementById("copyBtn"),
+reviewList: document.getElementById("reviewList")
+};
+
+function showOnly(view) {
+els.loading.hidden = view!== els.loading;
+els.empty.hidden = view!== els.empty;
+els.quiz.hidden = view!== els.quiz;
+els.result.hidden = view!== els.result;
+}
+
+function showEmpty() {
+if (state.loaded) return;
+showOnly(els.empty);
+}
+
+// 10秒待っても読み込めなければ「まだ届いていません」
+var loadTimer = setTimeout(showEmpty, LOAD_TIMEOUT_MS);
+
+// Apps Script（JSONP）からのデータ受け取り
+window.quizDataLoaded = function (data) {
+if (state.loaded) return;
+clearTimeout(loadTimer);
+if (!data ||!data.questions ||!data.questions.length) {
+showOnly(els.empty);
+return;
+}
+state.loaded = true;
+state.title = data.title || "英語クイズ";
+state.questions = data.questions;
+els.title.textContent = state.title;
+els.sub.textContent = "全" + state.questions.length + "問 ・ 選択肢をタップして答えてね";
+showOnly(els.quiz);
+renderQuestion();
+};
+
+function renderQuestion() {
+var q = state.questions[state.index];
+state.answered = false;
+els.progressLabel.textContent = (state.index + 1) + " / " + state.questions.length;
+els.progressFill.style.width = (state.index / state.questions.length * 100) + "%";
+els.pointTag.textContent = q.point || "";
+els.pointTag.style.display = q.point? "": "none";
+
+// ___ を空欄として表示（答えの単語は出さない）
+els.questionText.innerHTML = "";
+var parts = String(q.text || "").split("___");
+parts.forEach(function (part, i) {
+els.questionText.appendChild(document.createTextNode(part));
+if (i < parts.length - 1) {
+var blank = document.createElement("span");
+blank.className = "blank";
+blank.textContent = "？";
+els.questionText.appendChild(blank);
+}
+});
+
+els.feedback.className = "feedback";
+els.nextBtn.hidden = true;
+els.choices.innerHTML = "";
+(q.choices || []).forEach(function (choice) {
+var btn = document.createElement("button");
+btn.type = "button";
+btn.className = "choice-btn";
+btn.textContent = choice;
+btn.addEventListener("click", function () { answer(btn, choice);});
+els.choices.appendChild(btn);
+});
+window.scrollTo({ top: 0, behavior: "smooth"});
+}
+
+function answer(btn, chosen) {
+if (state.answered) return;
+state.answered = true;
+var q = state.questions[state.index];
+var correct = chosen === q.answer;
+if (correct) state.score++;
+
+state.details.push({
+point: q.point || "",
+question: q.text || "",
+chosen: chosen,
+answer: q.answer || "",
+correct: correct
+});
+
+var buttons = els.choices.querySelectorAll(".choice-btn");
+buttons.forEach(function (b) {
+b.disabled = true;
+if (b.textContent === q.answer) {
+b.classList.add("is-correct");
+var m1 = document.createElement("span");
+m1.className = "mark mark-ok";
+m1.textContent = "○";
+b.appendChild(m1);
+} else if (b === btn) {
+b.classList.add("is-wrong");
+var m2 = document.createElement("span");
+m2.className = "mark mark-ng";
+m2.textContent = "×";
+b.appendChild(m2);
+} else {
+b.classList.add("is-dim");
+}
+});
+
+els.progressFill.style.width = ((state.index + 1) / state.questions.length * 100) + "%";
+els.feedbackHead.className = "feedback-head " + (correct ? "good" : "bad");
+els.feedbackHead.textContent = correct ? "正解！ よくできました" : "ざんねん… 正解は「" + q.answer + "」";
+els.exampleLine.textContent = q.example || "";
+els.explanationText.textContent = q.explanation || "";
+els.feedback.className = "feedback show " + (correct? "good": "bad");
+els.nextBtn.textContent = state.index + 1 < state.questions.length? "次の問題へ": "結果を見る";
+els.nextBtn.hidden = false;
+}
+
+els.nextBtn.addEventListener("click", function () {
+if (state.index + 1 < state.questions.length) {
+state.index++;
+renderQuestion();
+} else {
+showResult();
+}
+});
+
+function japanNowString() {
+var parts = new Intl.DateTimeFormat("ja-JP", {
+timeZone: "Asia/Tokyo",
+year: "numeric", month: "2-digit", day: "2-digit",
+hour: "2-digit", minute: "2-digit", second: "2-digit",
+hour12: false
+}).formatToParts(new Date());
+var p = {};
+parts.forEach(function (x) { p[x.type] = x.value;});
+return p.year + "/" + p.month + "/" + p.day + " " + p.hour + ":" + p.minute + ":" + p.second;
+}
+
+function buildResultPayload() {
+return {
+key: RESULT_KEY,
+quiz: state.title,
+at: japanNowString(),
+score: state.score,
+total: state.questions.length,
+details: state.details
+};
+}
+
+function sendResult() {
+if (state.sent) return;
+state.sent = true;
+var payload = buildResultPayload();
+fetch(ENDPOINT, {
+method: "POST",
+mode: "no-cors",
+headers: { "Content-Type": "text/plain"},
+body: JSON.stringify(payload)
+}).then(function () {
+els.sentNote.textContent = "結果をおちょに送りました";
+els.sentNote.className = "sent-note";
+}).catch(function () {
+els.sentNote.textContent = "結果を送れませんでした。「結果をコピーする」ボタンで送ってね";
+els.sentNote.className = "sent-note fail";
+});
+}
+
+function showResult() {
+showOnly(els.result);
+els.scoreNum.textContent = state.score;
+els.scoreTotal.textContent = state.questions.length;
+var ratio = state.questions.length? state.score / state.questions.length: 0;
+els.scoreMsg.textContent =
+ratio === 1? "全問正解！ すごい！":
+ratio >= 0.6? "よくがんばったね！":
+"おつかれさま！ ふりかえりを見てみよう";
+
+els.reviewList.innerHTML = "";
+state.details.forEach(function (d, i) {
+var item = document.createElement("div");
+item.className = "review-item";
+
+var head = document.createElement("div");
+head.className = "r-head";
+var pt = document.createElement("span");
+pt.className = "r-point";
+pt.textContent = "第" + (i + 1) + "問" + (d.point? " ・ " + d.point: "");
+var mk = document.createElement("span");
+mk.className = "r-mark " + (d.correct? "ok": "ng");
+mk.textContent = d.correct? "○ 正解": "× 不正解";
+head.appendChild(pt);
+head.appendChild(mk);
+item.appendChild(head);
+
+var qEl = document.createElement("p");
+qEl.className = "r-q";
+qEl.textContent = d.question;
+item.appendChild(qEl);
+
+var dl = document.createElement("dl");
+var row1 = document.createElement("div");
+row1.className = "r-row";
+var dt1 = document.createElement("dt"); dt1.textContent = "あなたの答え:";
+var dd1 = document.createElement("dd"); dd1.textContent = d.chosen;
+row1.appendChild(dt1); row1.appendChild(dd1);
+var row2 = document.createElement("div");
+row2.className = "r-row";
+var dt2 = document.createElement("dt"); dt2.textContent = "正解:";
+var dd2 = document.createElement("dd"); dd2.textContent = d.answer;
+row2.appendChild(dt2); row2.appendChild(dd2);
+dl.appendChild(row1); dl.appendChild(row2);
+item.appendChild(dl);
+
+els.reviewList.appendChild(item);
+});
+
+window.scrollTo({ top: 0, behavior: "smooth"});
+sendResult();
+}
+
+els.copyBtn.addEventListener("click", function () {
+var payload = buildResultPayload();
+var lines = [];
+lines.push("");
+lines.push("クイズ: " + payload.quiz);
+lines.push("日時: " + payload.at);
+lines.push("スコア: " + payload.score + " / " + payload.total);
+payload.details.forEach(function (d, i) {
+lines.push("");
+lines.push("第" + (i + 1) + "問（" + d.point + "） " + (d.correct? "○正解": "×不正解"));
+lines.push("問題: " + d.question);
+lines.push("あなたの答え: " + d.chosen);
+lines.push("正解: " + d.answer);
+});
+var text = lines.join("\n");
+
+function done() {
+els.copyBtn.textContent = "コピーしました";
+els.copyBtn.classList.add("copied");
+setTimeout(function () {
+els.copyBtn.textContent = "結果をコピーする";
+els.copyBtn.classList.remove("copied");
+}, 2500);
+}
+if (navigator.clipboard && navigator.clipboard.writeText) {
+navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done);});
+} else {
+fallbackCopy(text, done);
+}
+});
+
+function fallbackCopy(text, done) {
+var ta = document.createElement("textarea");
+ta.value = text;
+ta.style.position = "fixed";
+ta.style.opacity = "0";
+document.body.appendChild(ta);
+ta.select();
+try { document.execCommand("copy"); done();} catch (e) { /* コピーできない環境では何もしない */}
+document.body.removeChild(ta);
+}
+</script>
+<!-- 問題データ（Apps Script から JSONP で読み込み） -->
+<script src="https://script.google.com/macros/s/AKfycbyMBlPv4kMpow4Nk4eYPq-no3MxbKCZ3EK0D4oOmGvsKBOVD32S638w9jpFBEgP_Ok4/exec?callback=quizDataLoaded"></script>
+</body>
+</html>
